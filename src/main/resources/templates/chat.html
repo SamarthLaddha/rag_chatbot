@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Chat - DocuMind')}"></head>
+<body>
+    <nav th:replace="~{layout :: navbar}"></nav>
+    <div class="container mt-4 mb-5">
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="glass-card overflow-hidden d-flex flex-column" style="height: 80vh;">
+                    
+                    <!-- Header -->
+                    <div class="p-4 border-bottom bg-white bg-opacity-50">
+                        <h4 class="mb-0 fw-bold d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-sparkles text-primary"></i> 
+                            DocuMind AI Assistant
+                        </h4>
+                        <p class="text-muted mb-0 small mt-1">Ask questions about your uploaded documents</p>
+                    </div>
+
+                    <!-- Chat Box -->
+                    <div class="chat-container flex-grow-1" id="chatContainer">
+                        <div th:if="${#lists.isEmpty(messages)}" class="text-center text-muted my-auto">
+                            <div class="mb-3">
+                                <i class="fa-regular fa-comments fa-3x text-primary" style="opacity: 0.5;"></i>
+                            </div>
+                            <h5>How can I help you today?</h5>
+                            <p class="small">Ask a question to start the conversation!</p>
+                        </div>
+                        
+                        <div th:each="msg : ${messages}" th:class="'message-wrapper ' + (${msg.messageType.name() == 'USER'} ? 'user' : 'assistant')">
+                            <div th:class="'bubble ' + (${msg.messageType.name() == 'USER'} ? 'bubble-user' : 'bubble-assistant')">
+                                <div th:class="${msg.messageType.name() == 'ASSISTANT'} ? 'chat-message-content' : ''" th:text="${msg.text}"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Form -->
+                    <div class="p-4 bg-white bg-opacity-50 border-top">
+                        <form action="/chat" method="post" class="chat-input-wrapper m-0">
+                            <input type="hidden" name="conversationId" th:value="${conversationId}" />
+                            <input type="text" name="question" class="form-control chat-input" placeholder="Ask about your documents..." required autocomplete="off">
+                            <button type="submit" class="send-btn">
+                                <span>Send</span>
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        // Auto-scroll to bottom of chat
+        var chatContainer = document.getElementById("chatContainer");
+        if(chatContainer) {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Render Markdown
+        document.querySelectorAll('.chat-message-content').forEach(function(el) {
+            el.innerHTML = marked.parse(el.textContent);
+        });
+    </script>
+</body>
+</html>
