@@ -75,4 +75,17 @@ public class DocumentService {
         // Delete from relational database
         documentMetadataRepository.delete(metadata);
     }
+
+    @Transactional
+    public void deleteAllDocuments() {
+        List<DocumentMetadata> allDocs = documentMetadataRepository.findAll();
+        for (DocumentMetadata metadata : allDocs) {
+            try {
+                vectorStore.delete(new FilterExpressionBuilder().eq("filename", metadata.getFilename()).build());
+            } catch (Exception e) {
+                // Ignore if vectorstore delete fails for a specific doc
+            }
+        }
+        documentMetadataRepository.deleteAll();
+    }
 }
