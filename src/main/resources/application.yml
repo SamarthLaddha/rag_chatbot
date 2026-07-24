@@ -19,23 +19,21 @@ spring:
         format_sql: true
 
   ai:
-    google:
-      genai:
-        api-key: ${GEMINI_API_KEY}
-        chat:
-          api-key: ${GEMINI_API_KEY}
-          options:
-            model: gemini-flash-latest
-        embedding:
-          api-key: ${GEMINI_API_KEY}
-          text:
-            options:
-              model: gemini-embedding-2
+    openai:
+      api-key: ${OPENROUTER_API_KEY}
+      base-url: https://openrouter.ai/api
+      chat:
+        options:
+          model: openrouter/free
+    transformers:
+      embedding:
+        options:
+          model: all-MiniLM-L6-v2
     vectorstore:
       pgvector:
         initialize-schema: true
-        dimensions: 3072
-        table-name: vector_store_3072
+        dimensions: 384
+        table-name: vector_store_384
         index-type: NONE
 
 server:

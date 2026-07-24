@@ -1,6 +1,5 @@
 package com.documind.exception;
 
-import com.google.genai.errors.ClientException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -26,18 +25,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(exc.getMessage());
     }
     
-    @ExceptionHandler(ClientException.class)
-    public ResponseEntity<String> handleClientException(ClientException exc) {
-        if (exc.getMessage() != null && exc.getMessage().contains("429")) {
-            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body("AI Rate limit exceeded. Please try again later.");
-        }
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("AI Provider Error: " + exc.getMessage());
-    }
-
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<String> handleRuntimeException(RuntimeException exc) {
-        if (exc.getCause() instanceof ClientException clientExc) {
-            return handleClientException(clientExc);
+        if (exc.getMessage() != null && exc.getMessage().contains("429")) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body("AI Rate limit exceeded. Please try again later.");
         }
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Internal Server Error: " + exc.getMessage());
     }
